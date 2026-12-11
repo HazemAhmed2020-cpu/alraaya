@@ -1,0 +1,42 @@
+# dependencies
+node_modules/
+
+# env / secrets
+.env
+.env.*
+*.env
+!.env.example
+!*.env.example
+
+# databases
+*.db
+*.db-journal
+prisma/dev.db
+api/prisma/dev.db
+
+# logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# expo
+mobile/.expo/
+mobile/web-build/
+
+# uploads/temp
+uploads/
+tmp/
+
+# local build caches
+.cache/
+.turbo/
+
+# builds
+dist/

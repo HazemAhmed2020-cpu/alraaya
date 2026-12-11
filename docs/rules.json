@@ -1,0 +1,191 @@
+{
+  "version": 2,
+  "status": "approved",
+  "approved_by": "dr.ahmed",
+  "approved_at": "2026-12-10T10:00:00Z",
+  "notes": "قواعد النسخة التجريبية لسيناريو العرض - Renal Compass demo rules. تم اعتمادها من الدكتور. الترتيب ثابت: أول قاعدة تنطبق هي اللي تتحكم في النتيجة.",
+  "rules": [
+    {
+      "id": "R-01",
+      "version": 1,
+      "priority": 1,
+      "name": "بيانات ناقصة",
+      "name_en": "Missing critical data",
+      "enabled": true,
+      "when": {
+        "type": "any_missing",
+        "fields": ["edema", "shortness_of_breath", "fever", "pain", "severity", "since_when"]
+      },
+      "then": {
+        "triage": "ناقص",
+        "color": "gray",
+        "action": "فيه بيانات ناقصة عن الأعراض. كمّل الإجابات عشان نقدر نقيّم الحالة بشكل صحيح.",
+        "action_en": "Some symptom data is missing. Complete the answers so we can evaluate the situation properly.",
+        "notify_caregiver": false,
+        "escalation_minutes": null
+      }
+    },
+    {
+      "id": "R-07",
+      "version": 2,
+      "priority": 2,
+      "name": "تورم + ضيق نفس",
+      "name_en": "Edema with shortness of breath",
+      "enabled": true,
+      "when": {
+        "type": "all",
+        "conditions": [
+          { "field": "edema", "op": "eq", "value": "نعم" },
+          { "field": "shortness_of_breath", "op": "eq", "value": "نعم" }
+        ]
+      },
+      "then": {
+        "triage": "عاجل",
+        "color": "red",
+        "action": "تواصل عاجل مع الدكتور أو الجهة الطبية الآن. تورم في الرجلين مع ضيق نفس من الأعراض اللي محتاجة تقييم طبي فوري.",
+        "action_en": "Contact your doctor or medical provider now. Leg swelling with shortness of breath needs immediate medical evaluation.",
+        "notify_caregiver": true,
+        "escalation_minutes": 10
+      }
+    },
+    {
+      "id": "R-02",
+      "version": 1,
+      "priority": 3,
+      "name": "ضيق نفس شديد",
+      "name_en": "Severe shortness of breath",
+      "enabled": true,
+      "when": {
+        "type": "all",
+        "conditions": [
+          { "field": "shortness_of_breath", "op": "eq", "value": "نعم" },
+          { "field": "severity", "op": "eq", "value": "شديد" }
+        ]
+      },
+      "then": {
+        "triage": "عاجل",
+        "color": "red",
+        "action": "تواصل عاجل مع الدكتور أو الطوارئ الآن. ضيق النفس الشديد محتاج متابعة فورية.",
+        "action_en": "Contact your doctor or emergency services now. Severe shortness of breath needs immediate attention.",
+        "notify_caregiver": true,
+        "escalation_minutes": 10
+      }
+    },
+    {
+      "id": "R-03",
+      "version": 1,
+      "priority": 4,
+      "name": "ألم شديد",
+      "name_en": "Severe pain",
+      "enabled": true,
+      "when": {
+        "type": "all",
+        "conditions": [
+          { "field": "pain", "op": "eq", "value": "نعم" },
+          { "field": "severity", "op": "eq", "value": "شديد" }
+        ]
+      },
+      "then": {
+        "triage": "عاجل",
+        "color": "red",
+        "action": "تواصل عاجل مع الدكتور. الألم الشديد محتاج تقييم سريع.",
+        "action_en": "Contact your doctor urgently. Severe pain needs quick evaluation.",
+        "notify_caregiver": true,
+        "escalation_minutes": 10
+      }
+    },
+    {
+      "id": "R-04",
+      "version": 1,
+      "priority": 5,
+      "name": "سخونية مع أعراض متوسطة/شديدة",
+      "name_en": "Fever with moderate/severe symptoms",
+      "enabled": true,
+      "when": {
+        "type": "all",
+        "conditions": [
+          { "field": "fever", "op": "eq", "value": "نعم" },
+          { "field": "severity", "op": "in", "value": ["متوسط", "شديد"] }
+        ]
+      },
+      "then": {
+        "triage": "متابعة قريبة",
+        "color": "orange",
+        "action": "فيه سخونية مع أعراض محتاجة متابعة. كلم الدكتور خلال ساعات ولو الأعراض زادت تواصل فورًا.",
+        "action_en": "Fever with concerning symptoms needs follow-up. Contact doctor within hours; if worse, contact immediately.",
+        "notify_caregiver": true,
+        "escalation_minutes": 60
+      }
+    },
+    {
+      "id": "R-05",
+      "version": 1,
+      "priority": 6,
+      "name": "تورم متوسط/شديد بدون ضيق نفس",
+      "name_en": "Moderate/severe edema without shortness of breath",
+      "enabled": true,
+      "when": {
+        "type": "all",
+        "conditions": [
+          { "field": "edema", "op": "eq", "value": "نعم" },
+          { "field": "severity", "op": "in", "value": ["متوسط", "شديد"] }
+        ]
+      },
+      "then": {
+        "triage": "متابعة قريبة",
+        "color": "orange",
+        "action": "فيه تورم محتاج متابعة. التزم بتعليمات السوائل والملح وكلم الدكتور النهارده.",
+        "action_en": "Swelling needs follow-up. Follow fluid/salt instructions and contact your doctor today.",
+        "notify_caregiver": true,
+        "escalation_minutes": 120
+      }
+    },
+    {
+      "id": "R-06",
+      "version": 1,
+      "priority": 7,
+      "name": "أعراض خفيفة مستقرة",
+      "name_en": "Mild stable symptoms",
+      "enabled": true,
+      "when": {
+        "type": "all",
+        "conditions": [
+          { "field": "severity", "op": "eq", "value": "خفيف" }
+        ]
+      },
+      "then": {
+        "triage": "اطمئن",
+        "color": "green",
+        "action": "الأعراض خفيفة. استمر في المتابعة اليومية ولو حسّيت بتغيير سجّل check-in جديد.",
+        "action_en": "Symptoms are mild. Continue daily monitoring and do a new check-in if anything changes.",
+        "notify_caregiver": false,
+        "escalation_minutes": null
+      }
+    },
+    {
+      "id": "R-08",
+      "version": 1,
+      "priority": 8,
+      "name": "لا أعراض مقلقة",
+      "name_en": "No concerning symptoms",
+      "enabled": true,
+      "when": {
+        "type": "all",
+        "conditions": [
+          { "field": "edema", "op": "eq", "value": "لا" },
+          { "field": "shortness_of_breath", "op": "eq", "value": "لا" },
+          { "field": "fever", "op": "eq", "value": "لا" },
+          { "field": "pain", "op": "eq", "value": "لا" }
+        ]
+      },
+      "then": {
+        "triage": "اطمئن",
+        "color": "green",
+        "action": "مافيش أعراض مقلقة دلوقتي. كمل متابعة الأدوية والمواعيد والأكل.",
+        "action_en": "No concerning symptoms right now. Keep up with meds, appointments, and diet.",
+        "notify_caregiver": false,
+        "escalation_minutes": null
+      }
+    }
+  ]
+}

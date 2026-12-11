@@ -1,0 +1,196 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  phone        String   @unique
+  passwordHash String
+  role         String   // patient | caregiver | doctor
+  language     String   @default("ar")
+  createdAt    DateTime @default(now())
+
+  patientLinks    Link[] @relation("PatientLinks")
+  caregiverLinks  Link[] @relation("CaregiverLinks")
+  medications     Medication[]
+  doseLogs        DoseLog[]      @relation("DoseLogPatient")
+  doseLogsActor   DoseLog[]      @relation("DoseLogActor")
+  dialysisSessions DialysisSession[]
+  labs            Lab[]
+  meals           Meal[]
+  checkins        Checkin[]
+  alertsAsPatient Alert[]        @relation("AlertPatient")
+  alertsAssigned  Alert[]        @relation("AlertAssigned")
+  targets         Target?
+  auditLogs       AuditLog[]     @relation("AuditActor")
+  rulesCreated    Ruleset[]      @relation("RulesCreated")
+  rulesApproved   Ruleset[]      @relation("RulesApproved")
+}
+
+model Link {
+  id            String   @id @default(cuid())
+  patientId     String
+  caregiverId   String?
+  inviteCode    String   @unique
+  status        String   @default("pending") // pending | active | revoked
+  canView       Boolean  @default(true)
+  canEditMeds   Boolean  @default(false)
+  canAckAlerts  Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  acceptedAt    DateTime?
+
+  patient   User  @relation("PatientLinks", fields: [patientId], references: [id])
+  caregiver User? @relation("CaregiverLinks", fields: [caregiverId], references: [id])
+}
+
+model Medication {
+  id        String   @id @default(cuid())
+  patientId String
+  name      String
+  doseLabel String
+  timesJson String   // JSON array of "HH:MM"
+  notes     String   @default("")
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  patient  User      @relation(fields: [patientId], references: [id])
+  doseLogs DoseLog[]
+}
+
+model DoseLog {
+  id           String   @id @default(cuid())
+  medicationId String
+  patientId    String
+  scheduledAt  DateTime
+  status       String   // taken | missed | snoozed
+  loggedAt     DateTime @default(now())
+  loggedById   String?
+
+  medication Medication @relation(fields: [medicationId], references: [id])
+  patient    User       @relation("DoseLogPatient", fields: [patientId], references: [id])
+  loggedBy   User?      @relation("DoseLogActor", fields: [loggedById], references: [id])
+}
+
+model DialysisSession {
+  id          String   @id @default(cuid())
+  patientId   String
+  scheduledAt DateTime
+  location    String   @default("")
+  notes       String   @default("")
+  status      String   @default("scheduled") // scheduled | done | missed | cancelled
+  createdAt   DateTime @default(now())
+
+  patient User @relation(fields: [patientId], references: [id])
+}
+
+model Lab {
+  id        String   @id @default(cuid())
+  patientId String
+  testName  String
+  value     Float
+  unit      String
+  takenAt   DateTime
+  source    String   @default("manual") // manual | ocr
+  confirmed Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  patient User @relation(fields: [patientId], references: [id])
+}
+
+model Meal {
+  id          String   @id @default(cuid())
+  patientId   String
+  itemsJson   String   // JSON array
+  totalsJson  String   // JSON object
+  sourceRefs  String   @default("[]")
+  photoUrl    String?
+  confirmed   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  patient User @relation(fields: [patientId], references: [id])
+}
+
+model Checkin {
+  id                 String   @id @default(cuid())
+  patientId          String
+  source             String   // voice | manual
+  rawText            String   @default("")
+  fieldsJson         String
+  confirmed          Boolean  @default(false)
+  triage             String?
+  color              String?
+  nextStep           String?
+  reason             String?
+  matchedRuleId      String?
+  matchedRuleVersion Int?
+  engineVersion      String?
+  createdAt          DateTime @default(now())
+
+  patient User    @relation(fields: [patientId], references: [id])
+  alerts  Alert[]
+}
+
+model Alert {
+  id                  String    @id @default(cuid())
+  patientId           String
+  checkinId           String?
+  triage              String
+  message             String
+  status              String    @default("open") // open | acknowledged | escalated | closed
+  assignedCaregiverId String?
+  ackById             String?
+  ackAt               DateTime?
+  ackAction           String?
+  escalationMinutes   Int?
+  createdAt           DateTime  @default(now())
+
+  patient           User     @relation("AlertPatient", fields: [patientId], references: [id])
+  checkin           Checkin? @relation(fields: [checkinId], references: [id])
+  assignedCaregiver User?    @relation("AlertAssigned", fields: [assignedCaregiverId], references: [id])
+}
+
+model Ruleset {
+  id         String    @id @default(cuid())
+  version    Int       @unique
+  status     String    @default("draft") // draft | approved
+  rulesJson  String
+  notes      String    @default("")
+  createdById String?
+  approvedById String?
+  approvedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  createdBy  User? @relation("RulesCreated", fields: [createdById], references: [id])
+  approvedBy User? @relation("RulesApproved", fields: [approvedById], references: [id])
+}
+
+model Target {
+  id          String   @id @default(cuid())
+  patientId   String   @unique
+  targetsJson String
+  updatedById String?
+  updatedAt   DateTime @default(now())
+
+  patient User @relation(fields: [patientId], references: [id])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  at        DateTime @default(now())
+  actorId   String?
+  actorRole String?
+  actorName String?
+  action    String
+  entity    String
+  entityId  String?
+  summary   String
+  metaJson  String   @default("{}")
+
+  actor User? @relation("AuditActor", fields: [actorId], references: [id])
+}
